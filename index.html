@@ -1,0 +1,1109 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>RERA Delay Interest & Compensation Calculator</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html2pdf.js/0.10.1/html2pdf.bundle.min.js" crossorigin="anonymous" referrerpolicy="no-referrer"></script>
+  <style>
+    :root {
+      --bg: #f4f6f9;
+      --surface: #ffffff;
+      --surface-alt: #f8fafc;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --primary: #1e3a8a;
+      --accent: #0f766e;
+      --accent-soft: #f0fdfa;
+      --warn-bg: #fffbeb;
+      --warn-border: #fde68a;
+      --warn-text: #92400e;
+      --danger: #b91c1c;
+      --radius: 10px;
+      --shadow: 0 2px 10px rgba(15, 23, 42, 0.06);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+      color: #fff;
+      padding: 20px 24px;
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.12);
+    }
+    .header-inner {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 14px;
+    }
+    header h1 {
+      margin: 0;
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.01em;
+    }
+    header p {
+      margin: 4px 0 0;
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 8px 14px;
+      font-size: 0.86rem;
+      font-weight: 600;
+      transition: all 0.15s ease;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .btn-primary {
+      background: #10b981;
+      color: #064e3b;
+    }
+    .btn-primary:hover { background: #34d399; }
+    .btn-secondary {
+      background: rgba(255, 255, 255, 0.12);
+      color: #fff;
+      border-color: rgba(255, 255, 255, 0.25);
+    }
+    .btn-secondary:hover { background: rgba(255, 255, 255, 0.2); }
+    .btn-outline {
+      background: var(--surface);
+      color: var(--text);
+      border-color: var(--border);
+    }
+    .btn-outline:hover { background: var(--surface-alt); }
+    .btn-danger-ghost {
+      background: transparent;
+      color: var(--danger);
+      padding: 4px 8px;
+      font-size: 0.8rem;
+    }
+    .btn-danger-ghost:hover { background: #fef2f2; }
+
+    .json-status {
+      max-width: 1240px;
+      margin: 12px auto 0;
+      padding: 0 18px;
+      display: none;
+    }
+    .json-status-box {
+      background: #ecfdf5;
+      border: 1px solid #a7f3d0;
+      border-left: 4px solid #10b981;
+      color: #065f46;
+      border-radius: 8px;
+      padding: 10px 14px;
+      font-size: 0.84rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .json-status-box.error {
+      background: #fef2f2;
+      border-color: #fecaca;
+      border-left-color: #dc2626;
+      color: #991b1b;
+    }
+
+    .top-disclaimer {
+      max-width: 1240px;
+      margin: 16px auto 0;
+      padding: 0 18px;
+    }
+    .top-disclaimer-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-left: 4px solid #dc2626;
+      color: #7f1d1d;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      box-shadow: var(--shadow);
+    }
+    .top-disclaimer-box strong {
+      color: #991b1b;
+    }
+    .page-footer {
+      max-width: 1240px;
+      margin: 0 auto 32px;
+      padding: 0 18px;
+    }
+    .footer-disclaimer-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .container {
+      max-width: 1240px;
+      margin: 22px auto;
+      padding: 0 18px 40px;
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 20px;
+      align-items: start;
+    }
+    @media (max-width: 980px) {
+      .top-disclaimer {
+      max-width: 1240px;
+      margin: 16px auto 0;
+      padding: 0 18px;
+    }
+    .top-disclaimer-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-left: 4px solid #dc2626;
+      color: #7f1d1d;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      box-shadow: var(--shadow);
+    }
+    .top-disclaimer-box strong {
+      color: #991b1b;
+    }
+    .page-footer {
+      max-width: 1240px;
+      margin: 0 auto 32px;
+      padding: 0 18px;
+    }
+    .footer-disclaimer-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .container { grid-template-columns: 1fr; }
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 18px 20px;
+      box-shadow: var(--shadow);
+      margin-bottom: 18px;
+    }
+    .card h2 {
+      margin: 0 0 14px;
+      font-size: 1.05rem;
+      color: var(--primary);
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 8px;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .card-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    @media (max-width: 600px) {
+      .grid-2, .grid-3 { grid-template-columns: 1fr; }
+    }
+
+    .field { display: flex; flex-direction: column; gap: 4px; }
+    .field label {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+    }
+    .field input, .field select {
+      padding: 8px 10px;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      color: var(--text);
+      background: #fff;
+    }
+    .field input::placeholder { color: #94a3b8; }
+    .field input:focus, .field select:focus {
+      outline: none;
+      border-color: var(--primary);
+      box-shadow: 0 0 0 2px rgba(30, 58, 138, 0.12);
+    }
+    .hint {
+      font-size: 0.73rem;
+      color: var(--muted);
+    }
+
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .kpi {
+      background: var(--surface-alt);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px 14px;
+    }
+    .kpi.highlight {
+      background: var(--accent-soft);
+      border-color: #99f6e4;
+    }
+    .kpi .kpi-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      color: var(--muted);
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+    }
+    .kpi .kpi-val {
+      font-size: 1.32rem;
+      font-weight: 800;
+      color: var(--text);
+      margin-top: 2px;
+    }
+    .kpi.highlight .kpi-val { color: var(--accent); }
+    .kpi .kpi-sub {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 2px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    th, td {
+      border-bottom: 1px solid var(--border);
+      padding: 7px 6px;
+      text-align: left;
+    }
+    th {
+      background: var(--surface-alt);
+      font-weight: 700;
+      color: var(--muted);
+      font-size: 0.75rem;
+    }
+    td input {
+      width: 100%;
+      padding: 5px 6px;
+      border: 1px solid var(--border);
+      border-radius: 5px;
+      font-size: 0.8rem;
+    }
+    .num { text-align: right; font-variant-numeric: tabular-nums; }
+
+    .banner {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-border);
+      color: var(--warn-text);
+      border-radius: 7px;
+      padding: 10px 12px;
+      font-size: 0.8rem;
+      margin-top: 12px;
+    }
+
+    .summary-table td { padding: 6px 4px; }
+    .summary-table tr:last-child td { border-bottom: none; }
+
+    .privacy-note {
+      font-size: 0.75rem;
+      color: var(--muted);
+      margin-top: 10px;
+      text-align: center;
+    }
+
+    .pdf-page-break {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    body.pdf-exporting {
+      background: #ffffff !important;
+    }
+    body.pdf-exporting header,
+    body.pdf-exporting .no-print {
+      display: none !important;
+    }
+    body.pdf-exporting .top-disclaimer,
+    body.pdf-exporting .page-footer {
+      max-width: 100% !important;
+      margin: 0 0 12px 0 !important;
+      padding: 0 !important;
+    }
+    body.pdf-exporting .container {
+      display: block !important;
+      max-width: 100% !important;
+      margin: 0 !important;
+      padding: 0 !important;
+    }
+    body.pdf-exporting .card {
+      box-shadow: none !important;
+      border: 1px solid #cbd5e1 !important;
+      margin-bottom: 14px !important;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    body.pdf-exporting .pdf-page-break {
+      page-break-before: always !important;
+      break-before: page !important;
+      margin-top: 0 !important;
+    }
+
+    @media print {
+      header, .no-print { display: none !important; }
+      body { background: #fff; }
+      .top-disclaimer {
+      max-width: 1240px;
+      margin: 16px auto 0;
+      padding: 0 18px;
+    }
+    .top-disclaimer-box {
+      background: #fef2f2;
+      border: 1px solid #fecaca;
+      border-left: 4px solid #dc2626;
+      color: #7f1d1d;
+      border-radius: 8px;
+      padding: 12px 16px;
+      font-size: 0.84rem;
+      line-height: 1.45;
+      box-shadow: var(--shadow);
+    }
+    .top-disclaimer-box strong {
+      color: #991b1b;
+    }
+    .page-footer {
+      max-width: 1240px;
+      margin: 0 auto 32px;
+      padding: 0 18px;
+    }
+    .footer-disclaimer-box {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 14px 18px;
+      font-size: 0.8rem;
+      color: var(--muted);
+      line-height: 1.5;
+    }
+
+    .container { display: block; margin: 0; padding: 0; }
+      .card { box-shadow: none; border: 1px solid #cbd5e1; page-break-inside: avoid; }
+      .pdf-page-break { page-break-before: always; break-before: page; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="header-inner">
+      <div>
+        <h1>RERA Delay Interest & Compensation Calculator</h1>
+        <p>Section 18 Instalment-Wise Delay Interest Estimator • 100% Private & Client-Side</p>
+      </div>
+      <div class="header-actions">
+        <button type="button" class="btn-secondary" onclick="loadSampleExample()">Load Sample Example</button>
+        <button type="button" class="btn-secondary" onclick="saveDataJSON()">💾 Save JSON</button>
+        <button type="button" class="btn-secondary" onclick="triggerLoadJSON()">📂 Load JSON</button>
+        <input type="file" id="jsonFileInput" accept=".json,application/json" style="display: none;" onchange="loadDataJSON(this)" />
+        <button type="button" class="btn-secondary" onclick="clearForm()">Clear All</button>
+        <button type="button" class="btn-primary" onclick="downloadPDF()">⬇ Download PDF Report</button>
+      </div>
+    </div>
+  </header>
+
+  <div class="json-status no-print" id="jsonStatusWrap" role="status" aria-live="polite">
+    <div class="json-status-box" id="jsonStatusBox">
+      <span id="jsonStatusText"></span>
+      <button type="button" class="btn-danger-ghost" style="color: inherit;" onclick="hideJsonStatus()">✕</button>
+    </div>
+  </div>
+
+  <div id="pdf-export-wrapper">
+    <div class="top-disclaimer" role="note" aria-label="Legal and Calculation Disclaimer">
+      <div class="top-disclaimer-box">
+        <strong>Disclaimer:</strong> This calculator is provided strictly for general informational and estimation purposes only and does <strong>not</strong> constitute legal, tax, or financial advice. Actual RERA delay interest, grace period applicability, Force Majeure exemptions, GST treatment, and compensation depend on your executed Agreement to Sell, payment receipts, and orders passed by the competent RERA Authority or Adjudicating Officer. Please consult a qualified RERA legal practitioner before issuing legal notices or filing claims.
+      </div>
+    </div>
+
+    <main class="container" id="report-root">
+    <div>
+      <section class="card">
+        <h2>1. Project & Allottee Details (Optional)</h2>
+        <div class="grid-2">
+          <div class="field">
+            <label for="projectName">Project Name</label>
+            <input type="text" id="projectName" placeholder="e.g., Green Valley Residency" oninput="recalculate()" />
+          </div>
+          <div class="field">
+            <label for="unitNo">Unit / Apartment No.</label>
+            <input type="text" id="unitNo" placeholder="e.g., Tower A, Flat 402" oninput="recalculate()" />
+          </div>
+          <div class="field">
+            <label for="allotteeName">Allottee Name(s)</label>
+            <input type="text" id="allotteeName" placeholder="e.g., Rahul Sharma" oninput="recalculate()" />
+          </div>
+          <div class="field">
+            <label for="reraReg">RERA Registration No.</label>
+            <input type="text" id="reraReg" placeholder="e.g., PRM/KA/RERA/..." oninput="recalculate()" />
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2. Possession Timeline, Grace Period & Interest Rate</h2>
+        <div class="grid-3">
+          <div class="field">
+            <label for="committedDate">Committed Possession Date</label>
+            <input type="date" id="committedDate" onchange="recalculate()" />
+            <span class="hint">Date per Agreement to Sell</span>
+          </div>
+          <div class="field">
+            <label for="graceMonths">Grace Period (Months)</label>
+            <input type="number" id="graceMonths" min="0" max="36" step="1" value="0" oninput="recalculate()" />
+            <span class="hint">0 = count from committed date</span>
+          </div>
+          <div class="field">
+            <label for="calcEndDate">Calculate Delay Till Date</label>
+            <input type="date" id="calcEndDate" onchange="recalculate()" />
+            <span class="hint">Today or expected OC date</span>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top: 12px;">
+          <div class="field">
+            <label for="mclrRate">SBI Highest MCLR (%)</label>
+            <input type="number" id="mclrRate" step="0.05" min="0" max="25" value="8.95" oninput="recalculate()" />
+            <span class="hint">Current SBI 3-Yr MCLR: ~8.95%</span>
+          </div>
+          <div class="field">
+            <label for="spreadRate">RERA Spread (%)</label>
+            <input type="number" id="spreadRate" step="0.1" min="0" max="10" value="2.00" oninput="recalculate()" />
+            <span class="hint">Standard RERA rule: +2.00%</span>
+          </div>
+          <div class="field">
+            <label for="exemptDays">Force Majeure Exempt Days</label>
+            <input type="number" id="exemptDays" min="0" max="730" step="1" value="0" oninput="recalculate()" />
+            <span class="hint">e.g., 0 or 122 (4 mos window)</span>
+          </div>
+        </div>
+
+        <div class="grid-3" style="margin-top: 12px;">
+          <div class="field">
+            <label for="gstMode">Principal Basis</label>
+            <select id="gstMode" onchange="recalculate()">
+              <option value="incl">Full Amount Paid (Incl. GST)</option>
+              <option value="excl">Base Principal Only (Excl. GST)</option>
+            </select>
+          </div>
+          <div class="field">
+            <label for="gstPct">GST Rate in Slabs (%)</label>
+            <input type="number" id="gstPct" step="0.5" min="0" max="18" value="5" oninput="recalculate()" />
+          </div>
+          <div class="field">
+            <label for="claimOption">Section 18 Election</label>
+            <select id="claimOption" onchange="recalculate()">
+              <option value="continue">Continue Project (Monthly Interest)</option>
+              <option value="withdraw">Withdraw (Refund + Interest)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="grid-2" style="margin-top: 12px;">
+          <div class="field">
+            <label for="additionalComp">Additional Proven Loss / Rent Claim (₹)</label>
+            <input type="number" id="additionalComp" min="0" step="1000" value="0" oninput="recalculate()" />
+            <span class="hint">Optional separate compensation (Sec 18/71)</span>
+          </div>
+          <div class="field">
+            <label for="totalConsideration">Total Agreement Value Incl. GST (₹)</label>
+            <input type="number" id="totalConsideration" min="0" step="1000" placeholder="e.g., 10000000" oninput="recalculate()" />
+            <span class="hint">Optional reference for % paid</span>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>
+          <span>3. Payment Schedule (Paid Milestones)</span>
+          <div class="card-actions no-print">
+            <button type="button" class="btn-outline" onclick="sortScheduleByDate()">Sort by Date ↑</button>
+            <button type="button" class="btn-outline" onclick="addRow()">+ Add Milestone</button>
+          </div>
+        </h2>
+        <div style="overflow-x: auto;">
+          <table id="scheduleTable">
+            <thead>
+              <tr>
+                <th style="width: 34%;">Milestone Description</th>
+                <th style="width: 22%;">Payment Date</th>
+                <th style="width: 20%;" class="num">Amount Paid (₹)</th>
+                <th style="width: 16%;" class="num">Interest (₹)</th>
+                <th style="width: 8%;" class="no-print"></th>
+              </tr>
+            </thead>
+            <tbody id="scheduleBody"></tbody>
+          </table>
+        </div>
+      </section>
+    </div>
+
+    <div>
+      <section class="card pdf-page-break" id="summary-section">
+        <h2>Summary of Eligibility & Claim</h2>
+
+        <div class="kpi-grid">
+          <div class="kpi highlight">
+            <div class="kpi-label" id="primaryKpiLabel">Total Delay Interest Accrued</div>
+            <div class="kpi-val" id="primaryKpiVal">₹0</div>
+            <div class="kpi-sub" id="primaryKpiSub">At 10.95% p.a.</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Ongoing Monthly Interest</div>
+            <div class="kpi-val" id="monthlyKpiVal">₹0 / mo</div>
+            <div class="kpi-sub">Continues till OC / Possession</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Eligible Principal Considered</div>
+            <div class="kpi-val" id="principalKpiVal">₹0</div>
+            <div class="kpi-sub" id="paidPctSub">Enter milestones to calculate</div>
+          </div>
+          <div class="kpi">
+            <div class="kpi-label">Effective Delay Start Date</div>
+            <div class="kpi-val" id="startDateKpiVal">—</div>
+            <div class="kpi-sub" id="delayDaysSub">Select committed possession date</div>
+          </div>
+        </div>
+
+        <table class="summary-table">
+          <tbody>
+            <tr>
+              <td><strong>Effective Annual Interest Rate (MCLR + Spread)</strong></td>
+              <td class="num" id="sumRate">10.95% p.a.</td>
+            </tr>
+            <tr>
+              <td>Gross Paid Across Listed Milestones</td>
+              <td class="num" id="sumGrossPaid">₹0</td>
+            </tr>
+            <tr>
+              <td>Eligible Principal Basis</td>
+              <td class="num" id="sumEligiblePrincipal">₹0</td>
+            </tr>
+            <tr>
+              <td>Grace Period End Date</td>
+              <td class="num" id="sumGraceEnd">—</td>
+            </tr>
+            <tr>
+              <td>Gross Delay Days (Post-Grace to Target Date)</td>
+              <td class="num" id="sumGrossDays">0 days</td>
+            </tr>
+            <tr>
+              <td>Less: Force Majeure / Exempt Days</td>
+              <td class="num" id="sumExemptDays">0 days</td>
+            </tr>
+            <tr>
+              <td><strong>Net Compensable Delay Period</strong></td>
+              <td class="num" id="sumNetDays"><strong>0 days</strong></td>
+            </tr>
+            <tr>
+              <td>Accrued Section 18 Delay Interest</td>
+              <td class="num" id="sumDelayInterest">₹0</td>
+            </tr>
+            <tr>
+              <td>Additional Proven Loss / Compensation</td>
+              <td class="num" id="sumAddComp">₹0</td>
+            </tr>
+            <tr style="border-top: 2px solid var(--border); font-size: 0.94rem;">
+              <td><strong id="finalRowLabel">Total Claimable Amount</strong></td>
+              <td class="num"><strong id="sumTotalClaim" style="color: var(--primary);">₹0</strong></td>
+            </tr>
+          </tbody>
+        </table>
+
+        <div class="banner">
+          <strong>Calculation Methodology:</strong> For instalments paid on or before the Effective Delay Start Date, interest runs across the full net delay period; for instalments paid after that date, interest runs from the instalment's actual payment date using <code>Principal × Rate × (Eligible Days / 365)</code>. Use the <strong>Sort by Date ↑</strong> button in the Payment Schedule section whenever you want to order entries chronologically. Informational estimate only—not legal advice.
+        </div>
+        <p class="privacy-note no-print">Privacy Notice: All calculations run locally in your browser with zero server storage.</p>
+      </section>
+    </div>
+    </main>
+
+    <footer class="page-footer">
+      <div class="footer-disclaimer-box">
+        <strong>Important Notice &amp; No Warranty:</strong> While standard simple-interest formulas (<code>Principal &times; Rate &times; Eligible Days / 365</code>) are used, no guarantee is made regarding accuracy, completeness, or legal enforceability in any specific jurisdiction or tribunal. All calculations occur locally in your browser; no personal or financial data is collected, stored, or transmitted.
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    const SAMPLE_DATA = {
+      projectName: "Sample Heights Residency",
+      unitNo: "Tower B, Flat 502",
+      allotteeName: "Sample Homebuyer",
+      reraReg: "PRM/KA/RERA/1251/310/PR/000000/000000",
+      committedDate: "2025-11-30",
+      graceMonths: 6,
+      calcEndDate: new Date().toISOString().slice(0, 10),
+      mclrRate: 8.95,
+      spreadRate: 2.00,
+      exemptDays: 0,
+      gstMode: "incl",
+      gstPct: 5,
+      claimOption: "continue",
+      additionalComp: 0,
+      totalConsideration: 10000000,
+      rows: [
+        { label: "1. Booking Amount (10%)", date: "2023-06-01", amount: 1000000 },
+        { label: "2. On Agreement Execution (10%)", date: "2023-07-01", amount: 1000000 },
+        { label: "3. Plinth / Foundation Slab (15%)", date: "2023-11-15", amount: 1500000 },
+        { label: "4. Superstructure / Roof Slabs (40%)", date: "2024-08-20", amount: 4000000 },
+        { label: "5. Brick Work, Plaster & Flooring (20%)", date: "2025-05-10", amount: 2000000 }
+      ]
+    };
+
+    let scheduleRows = [];
+
+    function formatINR(num) {
+      const val = Math.round(num || 0);
+      return "₹" + val.toLocaleString("en-IN");
+    }
+
+    function parseLocalDate(str) {
+      if (!str || !/^\d{4}-\d{2}-\d{2}$/.test(str)) return null;
+      const [y, m, d] = str.split("-").map(Number);
+      return new Date(Date.UTC(y, m - 1, d));
+    }
+
+    function formatDisplayDate(dateObj) {
+      if (!dateObj || isNaN(dateObj)) return "—";
+      return dateObj.toLocaleDateString("en-IN", {
+        day: "2-digit",
+        month: "short",
+        year: "numeric",
+        timeZone: "UTC"
+      });
+    }
+
+    function addMonthsUTC(dateObj, months) {
+      const y = dateObj.getUTCFullYear();
+      const m = dateObj.getUTCMonth();
+      const d = dateObj.getUTCDate();
+      const target = new Date(Date.UTC(y, m + months, 1));
+      const daysInTargetMonth = new Date(Date.UTC(target.getUTCFullYear(), target.getUTCMonth() + 1, 0)).getUTCDate();
+      target.setUTCDate(Math.min(d, daysInTargetMonth));
+      return target;
+    }
+
+    function addDaysUTC(dateObj, days) {
+      const copy = new Date(dateObj.getTime());
+      copy.setUTCDate(copy.getUTCDate() + days);
+      return copy;
+    }
+
+    function diffDaysUTC(start, end) {
+      const ms = end.getTime() - start.getTime();
+      return Math.max(0, Math.floor(ms / (1000 * 60 * 60 * 24)));
+    }
+
+    function sortScheduleByDate() {
+      scheduleRows.sort((a, b) => {
+        const aValid = /^\d{4}-\d{2}-\d{2}$/.test(a.date || "");
+        const bValid = /^\d{4}-\d{2}-\d{2}$/.test(b.date || "");
+        if (aValid && bValid) return a.date.localeCompare(b.date);
+        if (aValid && !bValid) return -1;
+        if (!aValid && bValid) return 1;
+        return 0;
+      });
+      renderRows();
+      recalculate();
+    }
+
+    function renderRows() {
+      const tbody = document.getElementById("scheduleBody");
+      tbody.innerHTML = "";
+      scheduleRows.forEach((row, idx) => {
+        const tr = document.createElement("tr");
+        tr.innerHTML = `
+          <td><input type="text" placeholder="e.g., Booking / Slab" value="${escapeHtml(row.label)}" oninput="updateRow(${idx}, 'label', this.value)" /></td>
+          <td><input type="date" value="${row.date}" onchange="updateRow(${idx}, 'date', this.value)" /></td>
+          <td><input type="number" class="num" placeholder="0" value="${row.amount || ''}" min="0" step="100" oninput="updateRow(${idx}, 'amount', Number(this.value))" /></td>
+          <td class="num" id="row-int-${idx}">₹0</td>
+          <td class="no-print" style="text-align:center;">
+            <button type="button" class="btn-danger-ghost" title="Remove row" onclick="removeRow(${idx})">✕</button>
+          </td>
+        `;
+        tbody.appendChild(tr);
+      });
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function updateRow(idx, key, val) {
+      scheduleRows[idx][key] = val;
+      recalculate();
+    }
+
+    function addRow() {
+      scheduleRows.push({
+        label: `Milestone ${scheduleRows.length + 1}`,
+        date: "",
+        amount: 0
+      });
+      renderRows();
+      recalculate();
+    }
+
+    function removeRow(idx) {
+      scheduleRows.splice(idx, 1);
+      if (scheduleRows.length === 0) {
+        scheduleRows.push({ label: "1. Booking / Allotment", date: "", amount: 0 });
+      }
+      renderRows();
+      recalculate();
+    }
+
+    function recalculate() {
+      const committedDate = parseLocalDate(document.getElementById("committedDate").value);
+      const graceMonths = Math.max(0, parseInt(document.getElementById("graceMonths").value || "0", 10));
+      const calcEndDate = parseLocalDate(document.getElementById("calcEndDate").value);
+      const mclrRate = parseFloat(document.getElementById("mclrRate").value || "0");
+      const spreadRate = parseFloat(document.getElementById("spreadRate").value || "0");
+      const exemptDays = Math.max(0, parseInt(document.getElementById("exemptDays").value || "0", 10));
+      const gstMode = document.getElementById("gstMode").value;
+      const gstPct = Math.max(0, parseFloat(document.getElementById("gstPct").value || "0"));
+      const claimOption = document.getElementById("claimOption").value;
+      const additionalComp = Math.max(0, parseFloat(document.getElementById("additionalComp").value || "0"));
+      const totalConsideration = Math.max(0, parseFloat(document.getElementById("totalConsideration").value || "0"));
+
+      const annualRate = (mclrRate + spreadRate) / 100;
+      const gstDivisor = gstMode === "excl" ? (1 + gstPct / 100) : 1;
+
+      let graceEnd = null;
+      let delayStart = null;
+      let grossDays = 0;
+      let netDays = 0;
+
+      if (committedDate && calcEndDate) {
+        if (graceMonths > 0) {
+          graceEnd = addMonthsUTC(committedDate, graceMonths);
+          delayStart = addDaysUTC(graceEnd, 1);
+        } else {
+          graceEnd = committedDate;
+          delayStart = addDaysUTC(committedDate, 1);
+        }
+        grossDays = diffDaysUTC(delayStart, calcEndDate) + (calcEndDate >= delayStart ? 1 : 0);
+        netDays = Math.max(0, grossDays - exemptDays);
+      }
+
+      let grossPaid = 0;
+      let eligiblePrincipalTotal = 0;
+      let totalDelayInterest = 0;
+
+      scheduleRows.forEach((row, idx) => {
+        const amt = Math.max(0, Number(row.amount) || 0);
+        grossPaid += amt;
+        const eligibleAmt = amt / gstDivisor;
+        eligiblePrincipalTotal += eligibleAmt;
+
+        let rowInterest = 0;
+        if (delayStart && calcEndDate && netDays > 0 && eligibleAmt > 0) {
+          const payDate = parseLocalDate(row.date);
+          const effectiveRowStart = (payDate && payDate > delayStart) ? payDate : delayStart;
+          const rowGrossDays = diffDaysUTC(effectiveRowStart, calcEndDate) + (calcEndDate >= effectiveRowStart ? 1 : 0);
+          const rowNetDays = Math.max(0, rowGrossDays - exemptDays);
+          rowInterest = eligibleAmt * annualRate * (rowNetDays / 365);
+        }
+        totalDelayInterest += rowInterest;
+
+        const cell = document.getElementById(`row-int-${idx}`);
+        if (cell) cell.textContent = formatINR(rowInterest);
+      });
+
+      const monthlyInterest = (eligiblePrincipalTotal * annualRate) / 12;
+      const totalClaim = claimOption === "withdraw"
+        ? (eligiblePrincipalTotal + totalDelayInterest + additionalComp)
+        : (totalDelayInterest + additionalComp);
+
+      document.getElementById("primaryKpiLabel").textContent =
+        claimOption === "withdraw" ? "Total Refund + Interest Claim" : "Total Delay Interest Accrued";
+      document.getElementById("primaryKpiVal").textContent = formatINR(totalClaim);
+      document.getElementById("primaryKpiSub").textContent =
+        `At ${(mclrRate + spreadRate).toFixed(2)}% p.a. (${netDays} net delay days)`;
+
+      document.getElementById("monthlyKpiVal").textContent = `${formatINR(monthlyInterest)} / mo`;
+      document.getElementById("principalKpiVal").textContent = formatINR(eligiblePrincipalTotal);
+      if (totalConsideration > 0) {
+        const pct = ((grossPaid / totalConsideration) * 100).toFixed(1);
+        document.getElementById("paidPctSub").textContent = `${pct}% of total consideration`;
+      } else {
+        document.getElementById("paidPctSub").textContent =
+          grossPaid > 0 ? "Across entered milestones" : "Enter milestones to calculate";
+      }
+
+      document.getElementById("startDateKpiVal").textContent = formatDisplayDate(delayStart);
+      document.getElementById("delayDaysSub").textContent = delayStart
+        ? `${netDays} net delay days (~${(netDays / 30.4375).toFixed(1)} mos)`
+        : "Select committed possession date";
+
+      document.getElementById("sumRate").textContent = `${(mclrRate + spreadRate).toFixed(2)}% p.a.`;
+      document.getElementById("sumGrossPaid").textContent = formatINR(grossPaid);
+      document.getElementById("sumEligiblePrincipal").textContent = formatINR(eligiblePrincipalTotal);
+      document.getElementById("sumGraceEnd").textContent =
+        !committedDate ? "—" : (graceMonths > 0 ? formatDisplayDate(graceEnd) : "No grace period");
+      document.getElementById("sumGrossDays").textContent = `${grossDays} days`;
+      document.getElementById("sumExemptDays").textContent = `${exemptDays} days`;
+      document.getElementById("sumNetDays").innerHTML = `<strong>${netDays} days</strong>`;
+      document.getElementById("sumDelayInterest").textContent = formatINR(totalDelayInterest);
+      document.getElementById("sumAddComp").textContent = formatINR(additionalComp);
+      document.getElementById("finalRowLabel").textContent =
+        claimOption === "withdraw" ? "Total Refund + Interest + Compensation" : "Total Interest + Compensation Claim";
+      document.getElementById("sumTotalClaim").textContent = formatINR(totalClaim);
+    }
+
+    function applyData(data) {
+      document.getElementById("projectName").value = data.projectName;
+      document.getElementById("unitNo").value = data.unitNo;
+      document.getElementById("allotteeName").value = data.allotteeName;
+      document.getElementById("reraReg").value = data.reraReg;
+      document.getElementById("committedDate").value = data.committedDate;
+      document.getElementById("graceMonths").value = data.graceMonths;
+      document.getElementById("calcEndDate").value = data.calcEndDate;
+      document.getElementById("mclrRate").value = data.mclrRate;
+      document.getElementById("spreadRate").value = data.spreadRate;
+      document.getElementById("exemptDays").value = data.exemptDays;
+      document.getElementById("gstMode").value = data.gstMode;
+      document.getElementById("gstPct").value = data.gstPct;
+      document.getElementById("claimOption").value = data.claimOption;
+      document.getElementById("additionalComp").value = data.additionalComp;
+      document.getElementById("totalConsideration").value = data.totalConsideration || "";
+      scheduleRows = JSON.parse(JSON.stringify(data.rows));
+      renderRows();
+      recalculate();
+    }
+
+    function showJsonStatus(msg, isError = false) {
+      const wrap = document.getElementById("jsonStatusWrap");
+      const box = document.getElementById("jsonStatusBox");
+      const text = document.getElementById("jsonStatusText");
+      text.textContent = msg;
+      box.className = isError ? "json-status-box error" : "json-status-box";
+      wrap.style.display = "block";
+    }
+
+    function hideJsonStatus() {
+      document.getElementById("jsonStatusWrap").style.display = "none";
+    }
+
+    function getCurrentFormData() {
+      return {
+        schemaVersion: 1,
+        exportedAt: new Date().toISOString(),
+        projectName: document.getElementById("projectName").value,
+        unitNo: document.getElementById("unitNo").value,
+        allotteeName: document.getElementById("allotteeName").value,
+        reraReg: document.getElementById("reraReg").value,
+        committedDate: document.getElementById("committedDate").value,
+        graceMonths: Math.max(0, parseInt(document.getElementById("graceMonths").value || "0", 10)),
+        calcEndDate: document.getElementById("calcEndDate").value,
+        mclrRate: parseFloat(document.getElementById("mclrRate").value || "0"),
+        spreadRate: parseFloat(document.getElementById("spreadRate").value || "0"),
+        exemptDays: Math.max(0, parseInt(document.getElementById("exemptDays").value || "0", 10)),
+        gstMode: document.getElementById("gstMode").value,
+        gstPct: Math.max(0, parseFloat(document.getElementById("gstPct").value || "0")),
+        claimOption: document.getElementById("claimOption").value,
+        additionalComp: Math.max(0, parseFloat(document.getElementById("additionalComp").value || "0")),
+        totalConsideration: Math.max(0, parseFloat(document.getElementById("totalConsideration").value || "0")),
+        rows: scheduleRows.map(r => ({
+          label: String(r.label || ""),
+          date: String(r.date || ""),
+          amount: Math.max(0, Number(r.amount) || 0)
+        }))
+      };
+    }
+
+    function saveDataJSON() {
+      const payload = getCurrentFormData();
+      const unitRaw = payload.unitNo.trim();
+      const suffix = unitRaw ? "_" + unitRaw.replace(/[^a-zA-Z0-9_-]/g, "_") : "";
+      const filename = `RERA_Calculator_Data${suffix}.json`;
+
+      const blob = new Blob([JSON.stringify(payload, null, 2)], { type: "application/json" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+
+      showJsonStatus(`Saved your filled inputs to "${filename}". You can upload this JSON file in any future session to restore all values.`);
+    }
+
+    function triggerLoadJSON() {
+      const input = document.getElementById("jsonFileInput");
+      input.value = "";
+      input.click();
+    }
+
+    function loadDataJSON(inputEl) {
+      const file = inputEl.files && inputEl.files[0];
+      if (!file) return;
+
+      const reader = new FileReader();
+      reader.onload = function (e) {
+        try {
+          const parsed = JSON.parse(e.target.result);
+          if (!parsed || typeof parsed !== "object" || !Array.isArray(parsed.rows)) {
+            throw new Error("Invalid RERA calculator JSON structure.");
+          }
+
+          const sanitized = {
+            projectName: String(parsed.projectName || ""),
+            unitNo: String(parsed.unitNo || ""),
+            allotteeName: String(parsed.allotteeName || ""),
+            reraReg: String(parsed.reraReg || ""),
+            committedDate: String(parsed.committedDate || ""),
+            graceMonths: Math.max(0, parseInt(parsed.graceMonths ?? 0, 10) || 0),
+            calcEndDate: String(parsed.calcEndDate || new Date().toISOString().slice(0, 10)),
+            mclrRate: Number.isFinite(Number(parsed.mclrRate)) ? Number(parsed.mclrRate) : 8.95,
+            spreadRate: Number.isFinite(Number(parsed.spreadRate)) ? Number(parsed.spreadRate) : 2.00,
+            exemptDays: Math.max(0, parseInt(parsed.exemptDays ?? 0, 10) || 0),
+            gstMode: parsed.gstMode === "excl" ? "excl" : "incl",
+            gstPct: Number.isFinite(Number(parsed.gstPct)) ? Math.max(0, Number(parsed.gstPct)) : 5,
+            claimOption: parsed.claimOption === "withdraw" ? "withdraw" : "continue",
+            additionalComp: Number.isFinite(Number(parsed.additionalComp)) ? Math.max(0, Number(parsed.additionalComp)) : 0,
+            totalConsideration: Number.isFinite(Number(parsed.totalConsideration)) ? Math.max(0, Number(parsed.totalConsideration)) : 0,
+            rows: parsed.rows.length > 0
+              ? parsed.rows.map((r, i) => ({
+                  label: String(r.label || `Milestone ${i + 1}`),
+                  date: String(r.date || ""),
+                  amount: Math.max(0, Number(r.amount) || 0)
+                }))
+              : [{ label: "1. Booking / Allotment", date: "", amount: 0 }]
+          };
+
+          applyData(sanitized);
+          showJsonStatus(`Successfully restored ${sanitized.rows.length} payment milestone(s) and all saved inputs from "${file.name}".`);
+        } catch (err) {
+          showJsonStatus(`Could not load "${file.name}": please select a valid JSON file exported from this calculator.`, true);
+        }
+      };
+      reader.onerror = function () {
+        showJsonStatus(`Failed to read "${file.name}". Please try again.`, true);
+      };
+      reader.readAsText(file);
+    }
+
+    function loadSampleExample() {
+      applyData(SAMPLE_DATA);
+    }
+
+    function clearForm() {
+      applyData({
+        projectName: "",
+        unitNo: "",
+        allotteeName: "",
+        reraReg: "",
+        committedDate: "",
+        graceMonths: 0,
+        calcEndDate: new Date().toISOString().slice(0, 10),
+        mclrRate: 8.95,
+        spreadRate: 2.00,
+        exemptDays: 0,
+        gstMode: "incl",
+        gstPct: 5,
+        claimOption: "continue",
+        additionalComp: 0,
+        totalConsideration: 0,
+        rows: [
+          { label: "1. Booking / Allotment", date: "", amount: 0 },
+          { label: "2. On Agreement Execution", date: "", amount: 0 },
+          { label: "3. Construction Milestone", date: "", amount: 0 }
+        ]
+      });
+    }
+
+    function downloadPDF() {
+      const unitRaw = document.getElementById("unitNo").value.trim();
+      const suffix = unitRaw ? "_" + unitRaw.replace(/[^a-zA-Z0-9_-]/g, "_") : "";
+      const filename = `RERA_Delay_Interest_Report${suffix}.pdf`;
+
+      if (typeof html2pdf !== "undefined") {
+        const element = document.getElementById("pdf-export-wrapper");
+        document.body.classList.add("pdf-exporting");
+        const opt = {
+          margin: [10, 10, 10, 10],
+          filename: filename,
+          image: { type: "jpeg", quality: 0.98 },
+          html2canvas: { scale: 2, useCORS: true, scrollY: 0 },
+          jsPDF: { unit: "mm", format: "a4", orientation: "portrait" },
+          pagebreak: { mode: ["css", "legacy"] }
+        };
+        html2pdf()
+          .set(opt)
+          .from(element)
+          .save()
+          .then(() => {
+            document.body.classList.remove("pdf-exporting");
+          })
+          .catch(() => {
+            document.body.classList.remove("pdf-exporting");
+            window.print();
+          });
+      } else {
+        window.print();
+      }
+    }
+
+    clearForm();
+  </script>
+</body>
+</html>
